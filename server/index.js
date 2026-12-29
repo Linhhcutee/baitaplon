@@ -111,6 +111,11 @@ function compactMarketSnapshot() {
 function handleHttp(req, res) {
   const reqUrl = (req.url || '/').split('?')[0];
 
+  if (reqUrl === '/favicon.ico') {
+    res.writeHead(204);
+    return res.end();
+  }
+
   if (reqUrl === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify({

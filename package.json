@@ -1,0 +1,28 @@
+{
+  "name": "avatar-city-economy-2d",
+  "version": "1.0.0",
+  "description": "Game 2D kiểu Avatar: nông trại, quán ăn, đầu tư chứng khoán/coin/vàng, khu giải trí, token hóa tài sản (cung 1 tỷ chống lạm phát), server 100 người chơi và chế độ offline lưu dữ liệu.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node server/self-test.js"
+  },
+  "keywords": [
+    "game-2d",
+    "avatar",
+    "canvas",
+    "multiplayer",
+    "websocket",
+    "tokenomics",
+    "economy-simulation",
+    "offline-first"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

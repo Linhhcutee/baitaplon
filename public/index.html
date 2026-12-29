@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Avatar City Economy 2D — Nông Trại, Quán Ăn, Đầu Tư & Token Hóa 1 Tỷ</title>
+  <meta name="description" content="Game 2D kiểu Avatar kết hợp trồng cây, kinh doanh quán ăn, đầu tư chứng khoán/coin/vàng, khu giải trí, token hóa tài sản tổng cung 1 tỷ chống lạm phát, server 100 người chơi và chế độ offline." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Thế giới 2D Canvas kiểu Avatar -->
+    <canvas id="worldCanvas" aria-label="Bản đồ thị trấn Avatar City 2D"></canvas>
+
+    <!-- HUD Trên cùng -->
+    <header class="hud-top">
+      <button id="btnProfile" class="hud-pill hud-profile" title="Tùy chỉnh nhân vật & lưu dữ liệu offline">
+        <span class="avatar-dot" id="hudAvatarDot">🧑</span>
+        <span class="profile-meta">
+          <strong id="hudName">Cư Dân Mới</strong>
+          <small>Lv.<span id="hudLevel">1</span> · <span id="hudXpText">0/120 XP</span></small>
+        </span>
+      </button>
+
+      <div class="hud-stats">
+        <div class="hud-pill stat-pill" title="Tiền mặt Xu dùng trong game">
+          <span class="stat-label">Xu</span>
+          <strong id="hudCoins" class="mono">5,000</strong>
+        </div>
+        <div class="hud-pill stat-pill accent-emerald" title="Token gốc AVT (cung tổng cố định 1 tỷ)">
+          <span class="stat-label">AVT</span>
+          <strong id="hudAvt" class="mono">150.00</strong>
+        </div>
+        <div class="hud-pill stat-pill hide-sm" title="Tổng giá trị tài sản ròng">
+          <span class="stat-label">Tài sản</span>
+          <strong id="hudNetWorth" class="mono">5,000</strong>
+        </div>
+        <div class="hud-pill stat-pill hide-md" title="Chỉ số lạm phát & độ khó khai thác AVT">
+          <span class="stat-label">CPI / Lạm phát</span>
+          <strong id="hudMacro" class="mono">100 · 3.1%</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btnNetStatus" class="hud-pill net-pill" title="Chuyển đổi Online / Offline">
+          <span class="status-dot" id="netDot"></span>
+          <span id="netText">Offline</span>
+        </button>
+        <button id="btnWeather" class="hud-icon-btn" title="Đổi thời tiết / ánh sáng">☀️</button>
+        <button id="btnMute" class="hud-icon-btn" title="Bật/tắt âm thanh">🔊</button>
+      </div>
+    </header>
+
+    <!-- Dải tin tức thị trường -->
+    <div class="news-strip" id="newsStrip">
+      <span class="news-badge">TIN VĨ MÔ</span>
+      <span class="news-text" id="newsText">Thị trường Avatar City mở cửa phiên giao dịch mới — chỉ số ổn định</span>
+    </div>
+
+    <!-- Hộp thông báo Toast -->
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- Cụm nút di chuyển cảm ứng cho mobile -->
+    <div class="touch-dpad" id="touchDpad" aria-label="Phím điều hướng">
+      <button data-dir="up" class="dpad-btn up">▲</button>
+      <button data-dir="left" class="dpad-btn left">◀</button>
+      <button data-dir="down" class="dpad-btn down">▼</button>
+      <button data-dir="right" class="dpad-btn right">▶</button>
+    </div>
+
+    <!-- Hộp chat nổi góc trái dưới -->
+    <div id="chatDrawer" class="chat-drawer hidden">
+      <div class="chat-head">
+        <span>💬 Chat Thị Trấn (<span id="chatOnline">1</span>/100)</span>
+        <button id="btnCloseChat" class="close-mini" aria-label="Đóng chat">✕</button>
+      </div>
+      <div id="chatMessages" class="chat-messages"></div>
+      <div class="emote-row">
+        <button class="emote-btn" data-emote="😊">😊</button>
+        <button class="emote-btn" data-emote="🌾">🌾</button>
+        <button class="emote-btn" data-emote="🍜">🍜</button>
+        <button class="emote-btn" data-emote="🚀">🚀</button>
+        <button class="emote-btn" data-emote="🔥">🔥</button>
+        <button class="emote-btn" data-emote="💎">💎</button>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" maxlength="140" placeholder="Nhắn gì đó cho cư dân..." autocomplete="off" />
+        <button type="submit">Gửi</button>
+      </form>
+    </div>
+
+    <!-- Thanh điều hướng các khu vực ở đáy màn hình -->
+    <nav class="hud-dock" aria-label="Khu vực trò chơi">
+      <button class="dock-btn" data-open="farm" id="dockFarm"><span>🌾</span><small>Nông trại</small></button>
+      <button class="dock-btn" data-open="restaurant" id="dockRestaurant"><span>🍜</span><small>Quán ăn</small></button>
+      <button class="dock-btn" data-open="finance" id="dockFinance"><span>📈</span><small>Tài chính</small></button>
+      <button class="dock-btn" data-open="token" id="dockToken"><span>🪙</span><small>Token 1 tỷ</small></button>
+      <button class="dock-btn" data-open="entertainment" id="dockEntertainment"><span>🎡</span><small>Giải trí</small></button>
+      <button class="dock-btn" data-open="leaderboard" id="dockLeaderboard"><span>🏆</span><small>BXH</small></button>
+      <button class="dock-btn" id="dockChat"><span>💬</span><small>Chat</small></button>
+    </nav>
+
+    <!-- Gợi ý điều khiển -->
+    <div class="controls-hint hide-sm">WASD / Mũi tên / Click đất để đi · Click ô đất hoặc tòa nhà để tương tác</div>
+
+    <!-- Modal chính hiển thị panel chức năng từng khu -->
+    <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="modalTitle">Khu vực</h2>
+          <button id="btnCloseModal" class="modal-close" aria-label="Đóng">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared modules (chạy tốt cả Server Node.js, HTTP và file:// offline) -->
+  <script src="js/shared/constants.js"></script>
+  <script src="js/shared/tokenomics.js"></script>
+  <script src="js/shared/marketEngine.js"></script>
+
+  <!-- Client modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/chartRenderer.js"></script>
+  <script src="js/miniGames.js"></script>
+  <script src="js/worldRenderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
